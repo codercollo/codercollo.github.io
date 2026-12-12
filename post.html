@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An engineering note by Collins Kimani." />
+    <title>Thinking in Goroutines — Collins Kimani</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header subpage-header">
+        <div class="nav-left">
+          <a class="wordmark" href="index.html">ck<span>/</span></a>
+          <a href="index.html#notes">← notes</a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
+      </header>
+
+      <main class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
+        <p class="eyebrow">Concurrency</p>
+        <h1 class="article-title">Thinking in Goroutines: A Practical Mental Model</h1>
+        <p class="muted">Published 12 December 2026 · Collins Kimani</p>
+        <hr style="margin:40px 0" />
+        <div class="article-body">
+          <p>Concurrency becomes easier to reason about when a goroutine is treated as an owner of a small piece of work, not as a magical performance switch.</p>
+          <h2>Start with ownership</h2>
+          <p>Before adding a channel, name the state that can change and decide which goroutine is allowed to change it. The design gets simpler when ownership and cancellation are explicit.</p>
+          <pre class="diagram">work := make(chan Job)
+go worker(ctx, work)</pre>
+          <h2>Make failure part of the shape</h2>
+          <p>Every goroutine needs a stopping condition. Propagate context cancellation, close the work boundary deliberately, and make the result or error observable by the caller.</p>
+          <p><a href="index.html">← Back to Collins’ notes</a></p>
+        </div>
+      </main>
+
+      <footer class="site-footer"><p>© 2026 Collins Kimani</p></footer>
+    </div>
+  </body>
+</html>

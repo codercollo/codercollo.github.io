@@ -1,562 +1,328 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Collins Kimani — Backend Developer and Go Engineer based in Nairobi, Kenya. I build systems, study how they work, and document what I learn."
+      content="Collins Kimani (@codercollo) is a Backend & Go Engineer in Nairobi building reliable distributed systems, payment engines, and APIs."
     />
-    <title>Collins Kimani</title>
-
-    <!-- Tailwind CSS via CDN (no build step required) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- HTMX for lightweight interactions -->
-    <script
-      src="https://unpkg.com/htmx.org@1.9.12"
-      integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2uodhyzLkVBaE0wFhRiMo+FeynEpUMZqVCF"
-      crossorigin="anonymous"
-      defer
-    ></script>
-
-    <!-- Tailwind config — mirrors CSS custom properties -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              ivory: "#f5f2e9",
-              parchment: "#f4f1e8",
-              charcoal: "#252525",
-              muted: "#666666",
-              divider: "#d6d0c5",
-              link: "#0000cc",
-              visited: "#551a8b",
-              rust: "#8b3a0f",
-              forest: "#2d5a27",
-            },
-            fontFamily: {
-              serif: ["Georgia", "Times New Roman", "serif"],
-              sans: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-              mono: ['"Courier New"', "Courier", "monospace"],
-            },
-          },
-        },
-      };
-    </script>
-
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/mascot.css" />
-    <link rel="stylesheet" href="css/hero-mascot.css" />
+    <title>#!/collins — Backend &amp; Go Engineer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
   </head>
-
-  <body
-    class="bg-ivory text-charcoal font-sans leading-relaxed antialiased fade-in"
-  >
-    <!-- Skip to main content -->
-    <a href="#main" class="skip-link">Skip to main content</a>
-
-    <div class="max-w-[900px] mx-auto px-5 sm:px-8 py-8 sm:py-14">
-      <!-- ═══════════════════════════════════════════════
-         SITE NAVIGATION
-    ═══════════════════════════════════════════════ -->
-      <nav class="site-nav" aria-label="Site navigation">
-        <ul>
-          <li>
-            <a
-              href="index.html"
-              class="site-nav__link site-nav__link--active"
-              aria-current="page"
-              >Home</a
-            >
-          </li>
-          <li>
-            <a href="index.html#projects" class="site-nav__link">Projects</a>
-          </li>
-          <li>
-            <a href="engineering-notes.html" class="site-nav__link"
-              >Engineering Notes</a
-            >
-          </li>
-          <li><a href="writing.html" class="site-nav__link">Writing</a></li>
-          <li><a href="about.html" class="site-nav__link">About</a></li>
-        </ul>
-      </nav>
-
-      <!-- ═══════════════════════════════════════════════
-         PROFILE HEADER
-    ═══════════════════════════════════════════════ -->
-      <header class="mb-10 pb-8 border-b border-divider">
-        <div class="flex flex-col sm:flex-row gap-6 items-start">
-          <!-- Profile photo -->
-          <div class="shrink-0">
-            <div
-              class="profile-photo w-24 h-24 sm:w-28 sm:h-28 rounded-sm overflow-hidden border border-divider"
-            >
-              <img
-                src="assets/profile/pfp.jpeg"
-                alt="Collins Kimani"
-                class="w-full h-full object-cover"
-                width="112"
-                height="112"
-                loading="eager"
-              />
-            </div>
-          </div>
-
-          <!-- Name, title, intro -->
-          <div class="flex-1 min-w-0">
-            <h1
-              class="font-serif text-2xl sm:text-3xl font-normal text-charcoal mb-0.5"
-            >
-              Collins Kimani
-            </h1>
-            <p class="font-mono text-sm text-muted mb-1">@codercollo</p>
-            <p class="text-sm text-muted mb-4">
-              Backend Developer · Go Engineer&nbsp;·&nbsp;Nairobi, Kenya
-            </p>
-
-            <!-- Introduction -->
-            <div class="text-[0.97rem] leading-7 mb-2 max-w-prose space-y-3">
-              <p>
-                <span class="font-mono text-sm text-muted"
-                  >(•_•)<span class="cursor-blink" aria-hidden="true"
-                    >█</span
-                  ></span
-                >
-              </p>
-              <p>Backend engineering with Go.</p>
-              <p>
-                I build systems, study how they work, and document what I learn.
-                I enjoy understanding the fundamentals behind software: how data
-                is stored and protected, how services communicate, how systems
-                handle failure, and how good engineering decisions make software
-                easier to maintain.
-              </p>
-            </div>
-
-            <!-- Text CTAs — traditional links, not buttons -->
-            <p class="text-sm mt-4 space-x-4">
-              <a href="#projects" class="site-link">View projects →</a>
-              <a href="engineering-notes.html" class="site-link"
-                >Explore engineering notes →</a
-              >
-            </p>
-
-            <!-- Contact / social links -->
-            <nav aria-label="Social links" class="mt-4">
-              <ul
-                class="flex flex-wrap gap-x-4 gap-y-1 text-sm list-none p-0 m-0"
-              >
-                <li>
-                  <a href="mailto:itscollinsmaina@gmail.com" class="site-link"
-                    >email</a
-                  >
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/codercollo"
-                    class="site-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >github</a
-                  >
-                </li>
-                <li>
-                  <a
-                    href="https://www.linkedin.com/in/collins-kimani-519807411/"
-                    class="site-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >linkedin</a
-                  >
-                </li>
-                <li>
-                  <a
-                    href="https://x.com/collocodes"
-                    class="site-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >x / twitter</a
-                  >
-                </li>
-              </ul>
-            </nav>
-          </div>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="header-line">
+          <a class="site-title" href="index.html">#!/collins</a>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to light mode"
+          >
+            light mode
+          </button>
+        </div>
+        <div class="walker-track" aria-hidden="true">
+          <img
+            class="walker"
+            src="assets/mascot/walk.gif"
+            alt=""
+            width="24"
+            height="24"
+          />
         </div>
       </header>
 
-      <!-- ═══════════════════════════════════════════════
-         MAIN CONTENT
-    ═══════════════════════════════════════════════ -->
-      <main id="main">
-        <!-- ─── Projects ───────────────────────────────── -->
-        <section class="mb-10" id="projects" aria-labelledby="projects-heading">
-          <h2 id="projects-heading" class="section-heading">Projects</h2>
-
-          <ul class="project-list" id="projects-visible">
-            <li class="project-item">
-              <a
-                href="https://github.com/codercollo/simple-bank"
-                class="project-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Simple Bank
-              </a>
-              <p class="project-desc">
-                A backend banking API focused on account management, transfers,
-                and transactions. The core challenge here is concurrency —
-                ensuring that concurrent transfers don't corrupt account
-                balances, using database transactions and careful lock ordering.
-              </p>
-              <p class="project-tech">Go · PostgreSQL · SQLC · JWT · Docker</p>
-            </li>
-
-            <li class="project-item">
-              <a
-                href="https://github.com/codercollo/gotp"
-                class="project-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GoTP
-              </a>
-              <p class="project-desc">
-                An OTP service that sends and verifies SMS codes while helping
-                prevent fraudulent SMS requests. Addresses the engineering
-                problem of idempotency and rate-limiting: how do you ensure an
-                OTP is used exactly once, and that the system can't be abused to
-                send arbitrary SMS traffic?
-              </p>
-              <p class="project-tech">
-                Go · SMS Gateway · Security · Rate Limiting
-              </p>
-            </li>
-
-            <li class="project-item">
-              <a
-                href="https://github.com/codercollo/rentloop"
-                class="project-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                RentLoop
-              </a>
-              <p class="project-desc">
-                A WhatsApp bot that automates rent collection — reminders,
-                payment tracking, and tenant communication. Practical exercise
-                in integrating with an external messaging API and handling
-                asynchronous message flows reliably.
-              </p>
-              <p class="project-tech">
-                Go · WhatsApp API · Webhooks · Automation
-              </p>
-            </li>
-
-            <li class="project-item">
-              <a
-                href="https://github.com/codercollo/url-shortener"
-                class="project-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                URL Shortener
-              </a>
-              <p class="project-desc">
-                A simple URL shortening service. Clean API design, fast
-                redirects, and an exercise in thinking about ID generation,
-                collision avoidance, and keeping a service small and purposeful.
-              </p>
-              <p class="project-tech">Go · REST · PostgreSQL</p>
-            </li>
-          </ul>
-
-          <!-- HTMX: load more projects -->
-          <div id="more-projects-container" class="mt-4">
-            <button
-              hx-get="partials/more-projects.html"
-              hx-target="#more-projects-container"
-              hx-swap="outerHTML"
-              hx-indicator="#more-spinner"
-              class="htmx-trigger"
-            >
-              show more projects
-            </button>
-            <span
-              id="more-spinner"
-              class="htmx-indicator text-xs text-muted ml-2"
-              >loading…</span
-            >
-          </div>
-        </section>
-
-        <hr class="section-divider" />
-
-        <!-- ─── Engineering Foundations ────────────────── -->
-        <section class="mb-10" aria-labelledby="skills-heading">
-          <h2 id="skills-heading" class="section-heading">
-            Engineering Foundations
-          </h2>
-          <p class="text-sm text-muted mb-5 max-w-prose">
-            Areas I work in and continue to develop. No percentages or ratings —
-            the projects above are a better signal of practical ability.
-          </p>
-
-          <div class="skills-grid">
-            <div class="skill-group">
-              <h3 class="skill-group__heading">Backend Development</h3>
-              <ul class="skill-list">
-                <li>Go programming</li>
-                <li>API design</li>
-                <li>Request validation</li>
-                <li>Error handling</li>
-                <li>Concurrency</li>
-                <li>Background processing</li>
-                <li>Software structure</li>
-              </ul>
-            </div>
-
-            <div class="skill-group">
-              <h3 class="skill-group__heading">Data and Persistence</h3>
-              <ul class="skill-list">
-                <li>Relational database design</li>
-                <li>SQL and query design</li>
-                <li>Database transactions</li>
-                <li>Data integrity</li>
-                <li>Isolation levels</li>
-                <li>Schema migrations</li>
-                <li>Data consistency</li>
-              </ul>
-            </div>
-
-            <div class="skill-group">
-              <h3 class="skill-group__heading">Distributed Systems</h3>
-              <ul class="skill-list">
-                <li>Service communication</li>
-                <li>gRPC and REST</li>
-                <li>Microservice architecture</li>
-                <li>Timeouts and retries</li>
-                <li>Fault handling</li>
-                <li>Async processing</li>
-                <li>Service boundaries</li>
-              </ul>
-            </div>
-
-            <div class="skill-group">
-              <h3 class="skill-group__heading">Security and Reliability</h3>
-              <ul class="skill-list">
-                <li>Authentication and authorization</li>
-                <li>Token-based security</li>
-                <li>Input validation</li>
-                <li>Idempotency</li>
-                <li>Integration testing</li>
-                <li>Graceful shutdown</li>
-                <li>Failure handling</li>
-              </ul>
-            </div>
-
-            <div class="skill-group">
-              <h3 class="skill-group__heading">
-                Infrastructure and Operations
-              </h3>
-              <ul class="skill-list">
-                <li>Docker and containerization</li>
-                <li>CI/CD</li>
-                <li>Linux fundamentals</li>
-                <li>Structured logging</li>
-                <li>Observability</li>
-                <li>Production debugging</li>
-                <li>Deployment workflows</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <hr class="section-divider" />
-
-        <!-- ─── Engineering Notes (index) ─────────────── -->
-        <section class="mb-10" aria-labelledby="notes-heading">
-          <h2 id="notes-heading" class="section-heading">Engineering Notes</h2>
-          <p class="text-sm text-muted mb-5 max-w-prose">
-            A personal knowledge index — concepts I encounter while building
-            software, written down to sharpen my understanding.
-            <a href="engineering-notes.html" class="site-link"
-              >Browse all notes →</a
-            >
-          </p>
-
-          <!-- Data and Persistence -->
-          <div class="notes-category">
-            <h3 class="notes-category__heading">Data and Persistence</h3>
-            <ul class="notes-list">
-              <li>
-                <a href="notes/database-transactions.html" class="site-link"
-                  >Database Transactions</a
-                >
-              </li>
-              <li>
-                <a href="notes/isolation-levels.html" class="site-link"
-                  >Isolation Levels</a
-                >
-              </li>
-              <li>
-                <a href="notes/database-indexing.html" class="site-link"
-                  >Database Indexing</a
-                ><span class="note-status">— draft</span>
-              </li>
-              <li>
-                <a href="notes/schema-migrations.html" class="site-link"
-                  >Schema Migrations</a
-                ><span class="note-status">— draft</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Go and Backend -->
-          <div class="notes-category">
-            <h3 class="notes-category__heading">Go and Backend Engineering</h3>
-            <ul class="notes-list">
-              <li>
-                <a href="notes/go-concurrency.html" class="site-link"
-                  >Go Concurrency Patterns</a
-                >
-              </li>
-              <li>
-                <a href="notes/error-handling.html" class="site-link"
-                  >Error Handling Strategies</a
-                >
-              </li>
-              <li>
-                <a href="notes/graceful-shutdown.html" class="site-link"
-                  >Graceful Shutdown</a
-                >
-              </li>
-              <li>
-                <a href="notes/integration-testing.html" class="site-link"
-                  >Integration Testing</a
-                >
-              </li>
-            </ul>
-          </div>
-
-          <!-- API and Service Design -->
-          <div class="notes-category">
-            <h3 class="notes-category__heading">API and Service Design</h3>
-            <ul class="notes-list">
-              <li>
-                <a href="notes/api-design.html" class="site-link">API Design</a>
-              </li>
-              <li>
-                <a href="notes/service-communication.html" class="site-link"
-                  >Service Communication</a
-                >
-              </li>
-              <li>
-                <a href="notes/api-versioning.html" class="site-link"
-                  >API Versioning</a
-                ><span class="note-status">— draft</span>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <hr class="section-divider" />
-
-        <!-- ─── Writing ────────────────────────────────── -->
-        <section class="mb-10" aria-labelledby="writing-heading">
-          <h2 id="writing-heading" class="section-heading">Writing</h2>
-          <p class="text-sm text-muted mb-4 italic">
-            Longer reflections on implementation experiences and engineering
-            decisions.
-            <a href="writing.html" class="site-link">All writing →</a>
-          </p>
-
-          <ul class="writing-list">
-            <li class="writing-item">
-              <a href="#" class="site-link"
-                >Thinking in goroutines: a practical mental model</a
-              >
-              <span class="writing-meta">— draft</span>
-            </li>
-            <li class="writing-item">
-              <a href="#" class="site-link"
-                >Why I keep reaching for SQLC over ORMs</a
-              >
-              <span class="writing-meta">— draft</span>
-            </li>
-            <li class="writing-item">
-              <a href="#" class="site-link"
-                >Building a small OTP system from scratch</a
-              >
-              <span class="writing-meta">— draft</span>
-            </li>
-          </ul>
-        </section>
-
-        <hr class="section-divider" />
-
-        <!-- ─── Elsewhere ──────────────────────────────── -->
-        <section class="mb-10" aria-labelledby="elsewhere-heading">
-          <h2 id="elsewhere-heading" class="section-heading">Elsewhere</h2>
-
-          <ul class="elsewhere-list">
-            <li>
+      <main id="content">
+        <section class="hero" aria-labelledby="intro-title">
+          <div class="hero-copy">
+            <h1 id="intro-title" class="hero-name">Collins Kimani</h1>
+            <p class="hero-subtitle">
+              Backend Engineer · Go &amp; C# · Nairobi, Kenya
+            </p>
+            <p class="lede">
+              I build resilient backend systems and APIs with Go and C#, caring
+              deeply about data integrity and how software recovers from
+              failure. Offline, you'll usually find me out in nature.
+            </p>
+            <p class="availability">
+              <span aria-hidden="true">●</span> Open to backend Go roles &amp;
+              consulting
+            </p>
+            <nav class="hero-links" aria-label="Site and social links">
+              <a href="#projects">✦ Projects</a>
+              <a href="#notes">✦ Engineering Notes</a>
+              <a href="#writing">✦ Writing</a>
               <a
                 href="https://github.com/codercollo"
-                class="site-link"
                 target="_blank"
                 rel="noopener noreferrer"
-                >GitHub</a
+                >✦ GitHub ↗</a
               >
-              — where the code lives.
+              <a href="mailto:itscollinsmaina@gmail.com">✦ Email ↗</a>
+            </nav>
+          </div>
+          <figure class="hero-portrait">
+            <img
+              class="headshot"
+              src="assets/profile/pfp2.png"
+              width="180"
+              height="180"
+              alt="Portrait of Collins Kimani"
+              fetchpriority="high"
+            />
+            <img
+              class="hero-gopher"
+              src="assets/mascot/mascot.png"
+              width="120"
+              height="123"
+              alt="Gopher mascot"
+            />
+            <figcaption>(• _• ) █</figcaption>
+          </figure>
+        </section>
+
+        <div class="gopher-track" data-gopher-track aria-hidden="true">
+          <img
+            src="assets/mascot/walk.gif"
+            class="gopher-runner"
+            alt=""
+            width="26"
+            height="26"
+          />
+        </div>
+
+        <section
+          class="site-section mascot-section"
+          id="projects"
+          data-mascot="assets/mascot/jet-pack.svg"
+          aria-labelledby="projects-title"
+        >
+          <div class="section-heading">
+            <p class="section-number">01</p>
+            <h2 id="projects-title">Featured projects</h2>
+            <img class="section-mascot" alt="" aria-hidden="true" />
+          </div>
+          <ul class="hypertext-list project-list">
+            <li>
+              <div>
+                <a
+                  class="item-title"
+                  href="https://github.com/codercollo/vaultline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Vaultline</a
+                >
+                <span class="tag">Go / ledger</span>
+              </div>
+              <p>
+                Multi-wallet ledger and money-movement service focused on ACID
+                transactions, double-entry bookkeeping, and lock ordering for
+                concurrent transfers.
+                <a
+                  href="https://github.com/codercollo/vaultline#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >[repo]</a
+                >
+              </p>
             </li>
             <li>
-              <a
-                href="https://www.linkedin.com/in/collins-kimani-519807411/"
-                class="site-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                >LinkedIn</a
-              >
-              — professional details, occasionally updated.
+              <div>
+                <a
+                  class="item-title"
+                  href="https://github.com/codercollo/paykit"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >paykit</a
+                >
+                <span class="tag">Go / payments</span>
+              </div>
+              <p>
+                Lightweight, embeddable payment backend library with clean
+                package APIs, idempotency keys, and reliable webhooks.
+                <a
+                  href="https://github.com/codercollo/paykit#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >[repo]</a
+                >
+              </p>
             </li>
             <li>
-              <a
-                href="https://x.com/collocodes"
-                class="site-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                >X / Twitter</a
-              >
-              — sporadic thoughts on Go and software.
+              <div>
+                <a
+                  class="item-title"
+                  href="https://github.com/codercollo/gotp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >GoTP</a
+                >
+                <span class="tag">Go / security</span>
+              </div>
+              <p>
+                Fraud-resistant SMS OTP service solving distributed
+                rate-limiting, idempotent requests, strict expiry, and
+                single-use verification.
+                <a
+                  href="https://github.com/codercollo/gotp#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >[repo]</a
+                >
+              </p>
             </li>
             <li>
-              <a href="mailto:collins@example.com" class="site-link">Email</a>
-              — the best way to reach me.
+              <div>
+                <a
+                  class="item-title"
+                  href="https://github.com/codercollo/rentloop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >RentLoop</a
+                >
+                <span class="tag">Go / automation</span>
+              </div>
+              <p>
+                Automated WhatsApp rent-collection service handling asynchronous
+                webhook flows, payment reconciliation, and tenant reminders.
+                <a
+                  href="https://github.com/codercollo/rentloop#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >[repo]</a
+                >
+              </p>
+            </li>
+          </ul>
+        </section>
+
+        <div class="gopher-track" data-gopher-track aria-hidden="true">
+          <img
+            src="assets/mascot/walk.gif"
+            class="gopher-runner"
+            alt=""
+            width="26"
+            height="26"
+          />
+        </div>
+
+        <section
+          class="site-section mascot-section"
+          data-mascot="assets/mascot/go-grpc-web.svg"
+          aria-labelledby="open-source-title"
+        >
+          <div class="section-heading">
+            <p class="section-number">02</p>
+            <h2 id="open-source-title">Open source</h2>
+            <img class="section-mascot" alt="" aria-hidden="true" />
+          </div>
+          <p>
+            I contribute to Go modules, explore the edges of
+            <a
+              href="https://github.com/google/ax"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><code>google/ax</code> Agent Executor</a
+            >, and enjoy the practical work of making APIs easier to use.
+          </p>
+          <p class="muted">
+            Small patches, careful issue reports, and documentation that helps
+            the next person move faster.
+          </p>
+        </section>
+
+        <div class="gopher-track" data-gopher-track aria-hidden="true">
+          <img
+            src="assets/mascot/walk.gif"
+            class="gopher-runner"
+            alt=""
+            width="26"
+            height="26"
+          />
+        </div>
+
+        <section
+          class="site-section mascot-section"
+          data-mascot="assets/mascot/gas-mask.svg"
+          aria-labelledby="systems-title"
+        >
+          <div class="section-heading">
+            <p class="section-number">03</p>
+            <h2 id="systems-title">Systems I think about</h2>
+            <img class="section-mascot" alt="" aria-hidden="true" />
+          </div>
+          <p class="inline-topics">
+            <a href="#projects">transactions</a> ·
+            <a href="#projects">idempotency</a> ·
+            <a href="#projects">rate-limiting</a> ·
+            <a href="#projects">failure handling</a> ·
+            <a href="#projects">observability</a>
+          </p>
+          <p class="muted">
+            My default tools are Go, PostgreSQL, Redis, SQLC, Docker, REST,
+            gRPC, webhooks, and a healthy suspicion of hidden state.
+          </p>
+        </section>
+
+        <div class="gopher-track" data-gopher-track aria-hidden="true">
+          <img
+            src="assets/mascot/walk.gif"
+            class="gopher-runner"
+            alt=""
+            width="26"
+            height="26"
+          />
+        </div>
+
+        <section
+          class="site-section mascot-section"
+          id="notes"
+          data-mascot="assets/mascot/music.svg"
+          aria-labelledby="notes-title"
+        >
+          <div class="section-heading">
+            <p class="section-number">04</p>
+            <h2 id="notes-title">Engineering notes &amp; writing</h2>
+            <img class="section-mascot" alt="" aria-hidden="true" />
+          </div>
+          <ul class="hypertext-list writing-list">
+            <li>
+              <a class="item-title" href="post.html"
+                >Thinking in Goroutines: A Practical Mental Model</a
+              ><span class="note-meta">[Concurrency · 8 min]</span>
+            </li>
+            <li>
+              <a class="item-title" href="post.html"
+                >Why I Keep Reaching for SQLC Over ORMs</a
+              ><span class="note-meta">[Databases · 6 min]</span>
+            </li>
+            <li>
+              <a class="item-title" href="post.html"
+                >Database Transactions, Isolation Levels, and Lock Ordering</a
+              ><span class="note-meta">[Databases · 11 min]</span>
+            </li>
+            <li>
+              <a class="item-title" href="post.html"
+                >Building a Fraud-Resistant OTP System from Scratch</a
+              ><span class="note-meta">[Architecture · 9 min]</span>
             </li>
           </ul>
         </section>
       </main>
 
-      <!-- ═══════════════════════════════════════════════
-         FOOTER
-    ═══════════════════════════════════════════════ -->
-      <footer
-        class="mt-12 pt-6 border-t border-divider text-sm text-muted flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2"
-      >
-        <p>© 2026 Collins Kimani. Built with curiosity.</p>
-        <a href="#" class="site-link text-xs" aria-label="Back to top of page"
-          >↑ back to top</a
-        >
+      <footer class="site-footer">
+        <div class="colophon-badge">[ GO + HTML ]</div>
+        <p>© 2026 Collins Kimani · handwritten on the web.</p>
+        <p>
+          <span class="visitor-dot" aria-hidden="true"></span> status: online ·
+          <a href="mailto:itscollinsmaina@gmail.com">say hello</a>
+        </p>
       </footer>
     </div>
-    <!-- /container -->
-
-    <script src="js/main.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script src="js/mascot.js" defer></script>
-    <script src="js/hero-mascot.js" defer></script>
   </body>
 </html>

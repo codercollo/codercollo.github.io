@@ -1,47 +1,34 @@
 # Collins Kimani — Personal Portfolio
 
-A minimalist, content-focused personal website inspired by classic academic homepages. Built with HTML, Tailwind CSS, and HTMX. No frameworks, build tools, or unnecessary complexity.
+Backend & Go Engineer based in Nairobi, Kenya. I build reliable distributed systems, payment engines, and APIs, then write about the trade-offs behind them.
 
-## Project Structure
+## Project structure
 
 ```text
 collins/
-├── index.html
-├── css/style.css
-├── js/main.js
-├── partials/
-│   ├── more-projects.html
-│   └── more-writing.html
-└── README.md
+├── index.html                 # Main portfolio homepage
+├── post.html                  # Sample engineering article
+├── about.html                 # About page
+├── engineering-notes.html     # Notes index
+├── writing.html               # Writing index
+├── notes/                     # Individual engineering notes
+├── styles.css                 # Main site stylesheet
+├── script.js                  # Theme, mascot, and scroll interactions
+├── assets/
+│   ├── profile/pfp.jpeg       # Headshot
+│   └── mascot/                # Gopher and section mascot assets
+├── css/                       # Legacy compatibility styles
+├── js/                        # Legacy compatibility scripts
+└── partials/                  # Older reusable HTML fragments
 ```
 
-## Running Locally
-
-Start a local server:
+## Run locally
 
 ```bash
 python -m http.server 8080
 ```
 
-Open http://localhost:8080.
-
-Alternatively, use `npx serve .` or the VS Code Live Server extension.
-
-> **Note:** HTMX features require a local server. Opening `index.html` directly may prevent partials from loading.
-
-## Customizing
-
-- **Projects:** Edit the project list in `index.html` or `partials/more-projects.html`.
-- **Writing:** Update the writing list in `index.html` or `partials/more-writing.html`.
-- **Profile photo:** Replace the initials placeholder in `.profile-photo` with an image.
-- **Colors and typography:** Edit the CSS variables in `css/style.css`.
-
-## Dependencies
-
-- [Tailwind CSS 3.x](https://tailwindcss.com/) — Styling
-- [HTMX 1.9.12](https://htmx.org/) — Lightweight interactions
-
-Both are loaded via CDN. No npm, bundler, or build step required.
+Open <http://localhost:8080> in a browser.
 
 ## License
 
