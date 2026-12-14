@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Database Transactions, Isolation Levels, and Lock Ordering — an engineering note by Collins Kimani."
+    />
+    <title>Database Transactions, Isolation Levels, and Lock Ordering — Collins Kimani</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header subpage-header">
+        <div class="nav-left">
+          <a class="wordmark" href="index.html">ck<span>/</span></a>
+          <a href="index.html#notes">← notes</a>
+          <a href="writing.html">writing</a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle>light mode</button>
+      </header>
+
+      <main id="content" class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
+        <p class="eyebrow">Databases · 11 min</p>
+        <h1 class="article-title">Database Transactions, Isolation Levels, and Lock Ordering</h1>
+        <p class="muted">Published 12 December 2026 · Collins Kimani</p>
+        <hr style="margin:32px 0" />
+        <div class="article-body">
+          <p>
+            The first surprise when building a concurrent ledger or money-movement
+            service is learning that wrapping queries in <code>BEGIN ... COMMIT</code>
+            does not automatically make concurrent transfers safe. Atomicity guarantees
+            that a transaction lands all-or-nothing; it does not prevent two concurrent
+            transactions from reading stale balances or deadlocking on each other.
+          </p>
+
+          <h2>1. Atomicity is only half the contract</h2>
+          <p>
+            Consider two concurrent transfers of 100 from account A (starting balance 150).
+            Under PostgreSQL's default <code>READ COMMITTED</code> isolation level, each
+            statement sees a snapshot of data committed before that statement began. If
+            both transactions read account A's balance before either writes, both see 150
+            and both think the transfer is valid — leaving account A overdrawn.
+          </p>
+          <pre class="diagram">Tx 1: SELECT balance (150) ──▶ checks 150 &gt;= 100 ──▶ UPDATE -100
+Tx 2: SELECT balance (150) ──▶ checks 150 &gt;= 100 ──▶ UPDATE -100
+Result: balance = -50 (lost check / write skew)</pre>
+
+          <h2>2. Picking the right isolation &amp; locking strategy</h2>
+          <p>
+            PostgreSQL gives you two complementary tools to close that window:
+          </p>
+          <ul>
+            <li>
+              <strong>Higher isolation levels</strong> — <code>REPEATABLE READ</code>
+              detects concurrent updates on the same row and aborts the second
+              transaction with a serialization error; <code>SERIALIZABLE</code> tracks
+              predicate reads across rows. Both require clean application retry loops.
+            </li>
+            <li>
+              <strong>Explicit row locking (<code>SELECT ... FOR UPDATE</code>)</strong> —
+              stays at <code>READ COMMITTED</code> while serializing access to the
+              specific account rows involved in the transfer.
+            </li>
+          </ul>
+          <p>
+            For double-entry ledger transfers, explicit row locking (paired with
+            immutable ledger entries and a non-negative balance constraint in SQL) keeps
+            contention scoped to the two accounts actually moving money.
+          </p>
+
+          <h2>3. How deadlocks happen — and how lock ordering fixes them</h2>
+          <p>
+            The moment Tx 1 transfers from account <code>1 → 2</code> at the exact same
+            time Tx 2 transfers from account <code>2 → 1</code>, naive locking creates a
+            classic cycle:
+          </p>
+          <pre class="diagram">Tx 1 locks account 1 ──▶ waits for account 2
+Tx 2 locks account 2 ──▶ waits for account 1   [DEADLOCK]</pre>
+          <p>
+            PostgreSQL's deadlock detector breaks the cycle by aborting one of the
+            transactions, which works as a safety net — but throwing deadlock errors
+            under normal bidirectional traffic is noisy and wasteful.
+          </p>
+          <p>
+            The fix is deterministic lock ordering: always acquire row locks in ascending
+            order of account ID regardless of transfer direction.
+          </p>
+          <pre class="diagram">if fromAccountID &lt; toAccountID {
+    lock(fromAccountID)
+    lock(toAccountID)
+} else {
+    lock(toAccountID)
+    lock(fromAccountID)
+}</pre>
+          <p>
+            When every transaction acquires locks in the same global order, a wait-for
+            cycle cannot form. One transaction cleanly finishes and commits; the second
+            immediately reads the updated committed state.
+          </p>
+
+          <h2>4. Keep transactions short</h2>
+          <p>
+            Row locks are held until <code>COMMIT</code> or <code>ROLLBACK</code>. Never
+            call an external payment gateway, send an SMS, or perform slow validation
+            inside an open database transaction. Validate inputs first, open the
+            transaction, acquire locks in order, append the ledger entries, update
+            balances, and commit — and leave external side effects to an outbox or
+            asynchronous worker.
+          </p>
+
+          <p class="article-back">
+            <a href="index.html#notes">← Back to Collins’ notes</a> ·
+            <a href="writing.html">All writing</a>
+          </p>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="colophon-badge">[ GO + C# ]</div>
+        <p>© 2026 Collins Kimani · handwritten on the web.</p>
+      </footer>
+    </div>
+  </body>
+</html>

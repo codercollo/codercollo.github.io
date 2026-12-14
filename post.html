@@ -3,39 +3,137 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="An engineering note by Collins Kimani." />
+    <meta
+      name="description"
+      content="Thinking in Goroutines: A Practical Mental Model — an engineering note by Collins Kimani."
+    />
     <title>Thinking in Goroutines — Collins Kimani</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <div class="page-shell">
       <header class="site-header subpage-header">
         <div class="nav-left">
           <a class="wordmark" href="index.html">ck<span>/</span></a>
           <a href="index.html#notes">← notes</a>
+          <a href="writing.html">writing</a>
         </div>
-        <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
+        <button class="theme-toggle" type="button" data-theme-toggle>light mode</button>
       </header>
 
-      <main class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
-        <p class="eyebrow">Concurrency</p>
+      <main id="content" class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
+        <p class="eyebrow">Concurrency · 8 min</p>
         <h1 class="article-title">Thinking in Goroutines: A Practical Mental Model</h1>
         <p class="muted">Published 12 December 2026 · Collins Kimani</p>
-        <hr style="margin:40px 0" />
+        <hr style="margin:32px 0" />
         <div class="article-body">
-          <p>Concurrency becomes easier to reason about when a goroutine is treated as an owner of a small piece of work, not as a magical performance switch.</p>
-          <h2>Start with ownership</h2>
-          <p>Before adding a channel, name the state that can change and decide which goroutine is allowed to change it. The design gets simpler when ownership and cancellation are explicit.</p>
-          <pre class="diagram">work := make(chan Job)
-go worker(ctx, work)</pre>
-          <h2>Make failure part of the shape</h2>
-          <p>Every goroutine needs a stopping condition. Propagate context cancellation, close the work boundary deliberately, and make the result or error observable by the caller.</p>
-          <p><a href="index.html">← Back to Collins’ notes</a></p>
+          <p>
+            Concurrency becomes easier to reason about when a goroutine is treated as an
+            owner of a small, bounded piece of work — not as a magical performance switch.
+            Starting a goroutine takes two characters (<code>go</code>), which makes it
+            tempting to sprinkle concurrency everywhere before thinking about lifecycle,
+            backpressure, or failure.
+          </p>
+
+          <h2>1. Start with ownership</h2>
+          <p>
+            Before reaching for channels or mutexes, name the state that can mutate and
+            decide which goroutine owns it. If one goroutine owns a map or connection
+            state and everything else communicates via explicit requests, race
+            conditions disappear by construction rather than by discipline.
+          </p>
+          <pre class="diagram">caller ──(Job + reply chan)──▶ worker goroutine (owns state)
+                                    │
+caller ◀──(Result / err)────────────┘</pre>
+          <p>
+            When ownership doesn't fit a single actor loop — for example, a shared cache
+            with high read concurrency — a boring <code>sync.RWMutex</code> right next to
+            the fields it guards is usually simpler and faster than forcing a channel
+            protocol around it.
+          </p>
+
+          <h2>2. Never spawn a goroutine without an exit path</h2>
+          <p>
+            The most common Go concurrency bug in production isn't a data race; it is a
+            slow goroutine leak. A goroutine blocked forever on an unbuffered channel send
+            or a network call without a deadline never gets garbage-collected.
+          </p>
+          <pre class="diagram">func worker(ctx context.Context, jobs &lt;-chan Job) error {
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return ctx.Err()
+        case job, ok := &lt;-jobs:
+            if !ok {
+                return nil
+            }
+            if err := handle(ctx, job); err != nil {
+                return err
+            }
+        }
+    }
+}</pre>
+          <p>
+            Two rules prevent almost all leaks: propagate <code>context.Context</code>
+            into every blocking operation, and make it obvious at the call site who closes
+            the input channel and who calls <code>wg.Wait()</code>.
+          </p>
+
+          <h2>3. Bound concurrency with worker pools</h2>
+          <p>
+            Launching one goroutine per incoming item works fine with ten items and falls
+            over with ten thousand — exhausting database connection pools, file
+            descriptors, or downstream rate limits. A fixed worker pool puts an explicit
+            ceiling on active work and turns spikes into predictable queuing.
+          </p>
+          <pre class="diagram">jobs := make(chan Job, 64)   // bounded queue -> explicit backpressure
+
+for i := 0; i &lt; workers; i++ {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+        for job := range jobs {
+            process(ctx, job)
+        }
+    }()
+}</pre>
+          <p>
+            Whenever you size a worker pool, match it to the bottleneck it feeds (such as
+            the PostgreSQL connection pool limit or an external SMS/payment API quota)
+            instead of picking an arbitrary large number.
+          </p>
+
+          <h2>4. Make failure part of the shape</h2>
+          <p>
+            Fire-and-forget goroutines hide panics, drop errors, and race past graceful
+            shutdown. If a background task matters — sending a webhook, reconciling a
+            payout, or flushing metrics — track it with a <code>WaitGroup</code> or
+            <code>errgroup.Group</code>, recover or log unexpected panics at the worker
+            boundary, and drain in-flight work before the process exits.
+          </p>
+
+          <h2>Checklist before typing <code>go</code></h2>
+          <ul>
+            <li>Who owns the mutable state?</li>
+            <li>What bounds the number of concurrent goroutines?</li>
+            <li>How does this goroutine stop when <code>ctx</code> is cancelled?</li>
+            <li>Where do errors and panics go?</li>
+            <li>Have I tested this path with <code>go test -race ./...</code>?</li>
+          </ul>
+
+          <p class="article-back">
+            <a href="index.html#notes">← Back to Collins’ notes</a> ·
+            <a href="writing.html">All writing</a>
+          </p>
         </div>
       </main>
 
-      <footer class="site-footer"><p>© 2026 Collins Kimani</p></footer>
+      <footer class="site-footer">
+        <div class="colophon-badge">[ GO + C# ]</div>
+        <p>© 2026 Collins Kimani · handwritten on the web.</p>
+      </footer>
     </div>
   </body>
 </html>

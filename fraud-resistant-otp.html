@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Building a Fraud-Resistant OTP System from Scratch — an engineering note by Collins Kimani."
+    />
+    <title>Building a Fraud-Resistant OTP System from Scratch — Collins Kimani</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header subpage-header">
+        <div class="nav-left">
+          <a class="wordmark" href="index.html">ck<span>/</span></a>
+          <a href="index.html#notes">← notes</a>
+          <a href="writing.html">writing</a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle>light mode</button>
+      </header>
+
+      <main id="content" class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
+        <p class="eyebrow">Architecture · 9 min</p>
+        <h1 class="article-title">Building a Fraud-Resistant OTP System from Scratch</h1>
+        <p class="muted">Published 12 December 2026 · Collins Kimani</p>
+        <hr style="margin:32px 0" />
+        <div class="article-body">
+          <p>
+            On paper, an SMS one-time password service looks trivial: generate six digits,
+            store them in Redis with a TTL, send an SMS, and compare the user's input.
+            In production — and while building <a href="https://github.com/codercollo/gotp" target="_blank" rel="noopener noreferrer">GoTP</a> —
+            almost every interesting problem lives around abuse, retries, and race conditions.
+          </p>
+
+          <h2>1. Treat SMS delivery as an attack surface</h2>
+          <p>
+            Every OTP request triggers real money spent with a telecom aggregator. Without
+            strict rate limits, an attacker can run SMS pumping (toll fraud) or flood
+            victims' phones. One counter isn't enough; you need layered limits checked
+            atomically before dispatching anything to the SMS provider:
+          </p>
+          <ul>
+            <li><strong>Per phone number cooldown</strong> (e.g. 1 resend every 60s, max 5 per hour).</li>
+            <li><strong>Per IP / device window</strong> to stop distributed number enumeration.</li>
+            <li><strong>Per-challenge attempt cap</strong> (e.g. 3–5 wrong guesses invalidates the OTP).</li>
+          </ul>
+          <pre class="diagram">POST /otp/send
+  ├─▶ idempotency key check (return cached challenge if retried)
+  ├─▶ Redis rate-limit check (phone + IP sliding windows)
+  ├─▶ generate CSPRNG code -&gt; store HMAC-SHA256 hash + TTL
+  └─▶ enqueue / dispatch SMS</pre>
+
+          <h2>2. Idempotent sends without silent replays</h2>
+          <p>
+            Mobile clients on flaky networks routinely retry <code>POST /otp/send</code>.
+            Without an idempotency key, a retry sends two different SMS codes back-to-back,
+            confusing the user when the first code arrives second and has already been
+            overwritten.
+          </p>
+          <p>
+            Attaching a client-generated <code>Idempotency-Key</code> lets the server
+            return the existing challenge metadata for a short window without sending a
+            duplicate SMS or double-charging your rate-limit budget.
+          </p>
+
+          <h2>3. Never store plaintext codes — and verify atomically</h2>
+          <p>
+            Generate codes using <code>crypto/rand</code> (never <code>math/rand</code>),
+            hash them with a server-side pepper using HMAC-SHA256, and compare digests
+            with <code>hmac.Equal</code> in constant time.
+          </p>
+          <p>
+            Just as important: verification must be single-use and atomic. If two
+            <code>/otp/verify</code> requests arrive concurrently with the same valid
+            code, only one may succeed. Deleting or marking the challenge consumed
+            atomically inside a Redis Lua script (or a database <code>UPDATE ... WHERE
+            consumed_at IS NULL RETURNING</code>) closes the double-verify race window.
+          </p>
+          <pre class="diagram">-- atomic single-use verification in Redis (conceptual)
+1. Fetch stored hash, attempts, and expiry
+2. If expired or attempts &gt;= max -&gt; reject &amp; delete
+3. If constant_time_eq(hash(input), stored_hash):
+       DEL key
+       return OK
+   Else:
+       INCR attempts
+       return INVALID</pre>
+
+          <h2>4. Strict expiry and observable failure</h2>
+          <p>
+            Keep OTP lifetimes short (typically 3–5 minutes), invalidate older active
+            codes for the same purpose when a fresh one is issued, and log structured
+            events (rate-limited, provider timeout, verification failed, verified) with
+            masked phone numbers so abuse patterns are visible without leaking secrets
+            into logs.
+          </p>
+
+          <p class="article-back">
+            <a href="index.html#notes">← Back to Collins’ notes</a> ·
+            <a href="writing.html">All writing</a>
+          </p>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="colophon-badge">[ GO + C# ]</div>
+        <p>© 2026 Collins Kimani · handwritten on the web.</p>
+      </footer>
+    </div>
+  </body>
+</html>

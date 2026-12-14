@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Why I Keep Reaching for SQLC Over ORMs — an engineering note by Collins Kimani."
+    />
+    <title>Why I Keep Reaching for SQLC Over ORMs — Collins Kimani</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header subpage-header">
+        <div class="nav-left">
+          <a class="wordmark" href="index.html">ck<span>/</span></a>
+          <a href="index.html#notes">← notes</a>
+          <a href="writing.html">writing</a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle>light mode</button>
+      </header>
+
+      <main id="content" class="article site-section" style="border-bottom:0;max-width:720px;margin:auto">
+        <p class="eyebrow">Databases · 6 min</p>
+        <h1 class="article-title">Why I Keep Reaching for SQLC Over ORMs</h1>
+        <p class="muted">Published 12 December 2026 · Collins Kimani</p>
+        <hr style="margin:32px 0" />
+        <div class="article-body">
+          <p>
+            ORMs promise speed at the start of a project: define a struct, add a few tags,
+            and skip writing SQL. In practice, backend services spend far more time
+            debugging subtle queries, transaction boundaries, and schema changes than
+            typing basic CRUD statements. For Go services talking to PostgreSQL,
+            <code>sqlc</code> hits a much cleaner middle ground.
+          </p>
+
+          <h2>1. SQL stays first-class and inspectable</h2>
+          <p>
+            With <code>sqlc</code>, you write plain <code>.sql</code> files against your
+            real schema migrations. There is no mystery about which <code>JOIN</code>,
+            <code>FOR UPDATE</code> lock, or partial index a query uses — the query in
+            your repository is the exact query PostgreSQL executes.
+          </p>
+          <pre class="diagram">-- name: LockAccountForUpdate :one
+SELECT id, balance, currency
+FROM accounts
+WHERE id = $1
+FOR UPDATE;</pre>
+          <p>
+            When a query gets slow in production, you can paste it directly into
+            <code>EXPLAIN ANALYZE</code> without decoding dynamically assembled SQL from
+            an ORM logger.
+          </p>
+
+          <h2>2. Compile-time safety without runtime reflection</h2>
+          <p>
+            <code>sqlc</code> parses your migrations and queries at build time and
+            generates idiomatic, strictly typed Go methods. If you rename a column,
+            change a column from nullable to <code>NOT NULL</code>, or mismatch a
+            parameter type, the Go compiler catches it immediately instead of failing at
+            runtime under load.
+          </p>
+          <pre class="diagram">schema.sql + queries.sql ──(sqlc generate)──▶ typed Go structs + Querier</pre>
+          <p>
+            Because there is no reflection-based struct mapping or hidden lazy loading,
+            you never accidentally trigger N+1 queries inside a loop or serialize half a
+            graph of relations by mistake.
+          </p>
+
+          <h2>3. Clean transaction composition</h2>
+          <p>
+            In financial and ledger services like Vaultline, transactions are the core
+            unit of correctness. <code>sqlc</code> generates a <code>Queries</code> struct
+            with a <code>WithTx(tx pgx.Tx)</code> helper, making it straightforward to
+            keep transaction boundaries in the service layer while reusing the exact same
+            generated query methods inside and outside transactions.
+          </p>
+          <pre class="diagram">err := store.ExecTx(ctx, func(q *db.Queries) error {
+    from, err := q.LockAccountForUpdate(ctx, arg.FromID)
+    if err != nil {
+        return err
+    }
+    return q.CreateTransferEntry(ctx, ...)
+})</pre>
+
+          <h2>4. Where ORMs (or query builders) still fit</h2>
+          <p>
+            Static SQL isn't perfect for everything. If you are building an admin search
+            screen with fifteen optional filters and dynamic sorting, a lightweight
+            builder like <code>squirrel</code> or hand-written conditional predicates in
+            PostgreSQL (<code>WHERE ($1::text IS NULL OR status = $1)</code>) is worth
+            considering. And in ecosystems like C# (.NET), EF Core has strong LINQ
+            ergonomics and migration tooling that are hard to ignore — though even
+            there, keeping raw SQL / Dapper close for hot paths and complex locks pays off.
+          </p>
+
+          <h2>The takeaway</h2>
+          <p>
+            I don't dislike ORMs because writing SQL is hard; I avoid them in Go because
+            hiding SQL makes data integrity harder to verify. Writing SQL explicitly and
+            letting <code>sqlc</code> handle the boilerplate keeps the database honest
+            and the Go code boring.
+          </p>
+
+          <p class="article-back">
+            <a href="index.html#notes">← Back to Collins’ notes</a> ·
+            <a href="writing.html">All writing</a>
+          </p>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="colophon-badge">[ GO + C# ]</div>
+        <p>© 2026 Collins Kimani · handwritten on the web.</p>
+      </footer>
+    </div>
+  </body>
+</html>

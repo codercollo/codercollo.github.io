@@ -69,7 +69,7 @@
               <nav class="hero-links" aria-label="Site and social links">
                 <a href="#projects">✦ Projects</a>
                 <a href="#notes">✦ Engineering Notes</a>
-                <a href="#writing">✦ Writing</a>
+                <a href="writing.html">✦ Writing</a>
                 <a href="https://github.com/codercollo" target="_blank" rel="noopener noreferrer">✦ GitHub ↗</a>
                 <a href="mailto:itscollinsmaina@gmail.com">✦ Email ↗</a>
               </nav>
@@ -255,15 +255,64 @@
             <img class="section-mascot" alt="" aria-hidden="true" />
           </div>
           <p class="inline-topics">
-            <a href="#projects">transactions</a> ·
+            <a href="transactions-lock-ordering.html">transactions</a> ·
             <a href="#projects">idempotency</a> ·
-            <a href="#projects">rate-limiting</a> ·
+            <a href="fraud-resistant-otp.html">rate-limiting</a> ·
+            <a href="transactions-lock-ordering.html">lock ordering</a> ·
+            <a href="post.html">concurrency</a> ·
             <a href="#projects">failure handling</a> ·
-            <a href="#projects">observability</a>
+            <a href="#projects">reconciliation</a> ·
+            <a href="#notes">observability</a>
           </p>
-          <p class="muted">
-            My default tools are Go, PostgreSQL, Redis, SQLC, Docker, REST,
-            gRPC, webhooks, and a healthy suspicion of hidden state.
+          <ul class="hypertext-list systems-list">
+            <li>
+              <div>
+                <span class="item-title">Money movement &amp; ledger invariants</span>
+                <span class="tag">[ACID / double-entry]</span>
+              </div>
+              <p>
+                Designing transfers where debits and credits never drift, row
+                locks are acquired in a deterministic order to avoid deadlocks,
+                and every balance change is backed by an immutable journal entry.
+              </p>
+            </li>
+            <li>
+              <div>
+                <span class="item-title">Idempotency &amp; retry boundaries</span>
+                <span class="tag">[payments / webhooks]</span>
+              </div>
+              <p>
+                Making mutating APIs and asynchronous webhook consumers safe
+                under duplicate deliveries, client retries, and partial upstream
+                failures with explicit idempotency keys and state transitions.
+              </p>
+            </li>
+            <li>
+              <div>
+                <span class="item-title">Abuse prevention &amp; backpressure</span>
+                <span class="tag">[Redis / rate-limiting]</span>
+              </div>
+              <p>
+                Protecting auth, OTP, and edge endpoints using distributed rate
+                limits, bounded goroutine worker pools, and strict context
+                deadlines so slow dependencies do not cascade.
+              </p>
+            </li>
+            <li>
+              <div>
+                <span class="item-title">Failure recovery &amp; observability</span>
+                <span class="tag">[shutdown / reconciliation]</span>
+              </div>
+              <p>
+                Treating crashes, dropped webhooks, and clock skew as expected
+                paths: structured logs with correlation IDs, reconciliation
+                jobs, and graceful request draining on deploy.
+              </p>
+            </li>
+          </ul>
+          <p class="muted systems-tools">
+            My default tools are Go, C# (.NET), PostgreSQL, Redis, SQLC, Docker,
+            REST, gRPC, webhooks, and a healthy suspicion of hidden state.
           </p>
         </section>
 
@@ -295,17 +344,17 @@
               ><span class="note-meta">[Concurrency · 8 min]</span>
             </li>
             <li>
-              <a class="item-title" href="post.html"
+              <a class="item-title" href="sqlc-over-orms.html"
                 >Why I Keep Reaching for SQLC Over ORMs</a
               ><span class="note-meta">[Databases · 6 min]</span>
             </li>
             <li>
-              <a class="item-title" href="post.html"
+              <a class="item-title" href="transactions-lock-ordering.html"
                 >Database Transactions, Isolation Levels, and Lock Ordering</a
               ><span class="note-meta">[Databases · 11 min]</span>
             </li>
             <li>
-              <a class="item-title" href="post.html"
+              <a class="item-title" href="fraud-resistant-otp.html"
                 >Building a Fraud-Resistant OTP System from Scratch</a
               ><span class="note-meta">[Architecture · 9 min]</span>
             </li>
@@ -314,7 +363,7 @@
       </main>
 
       <footer class="site-footer">
-        <div class="colophon-badge">[ GO + HTML ]</div>
+        <div class="colophon-badge">[ GO + C# ]</div>
         <p>© 2026 Collins Kimani · handwritten on the web.</p>
         <p>
           <span class="visitor-dot" aria-hidden="true"></span> status: online ·
